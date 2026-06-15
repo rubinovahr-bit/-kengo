@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Навигатор по зонам ответственности</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f2f5;
+            padding: 24px 16px;
+            color: #1e2a3a;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок */
+        .header {
+            background: linear-gradient(135deg, #1a3c34, #2c5a4c);
+            color: white;
+            padding: 28px 24px;
+            border-radius: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .header p {
+            opacity: 0.85;
+            font-size: 1rem;
+        }
+        .badge-ver {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            margin-top: 12px;
+        }
+
+        /* Сетка карточек отделов */
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+        .dept-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+        }
+        .dept-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 28px -8px rgba(0,0,0,0.15);
+            border-color: #cbd5e1;
+        }
+        .card-header {
+            padding: 18px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #eef2f6;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1e4620;
+        }
+        .card-body {
+            padding: 16px 20px 20px 20px;
+        }
+        .role-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+        .role-name {
+            font-weight: 700;
+            background: #eef2ff;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #1e3a8a;
+            min-width: 110px;
+        }
+        .role-question {
+            color: #2c3e4e;
+            line-height: 1.35;
+        }
+        .more-link {
+            margin-top: 12px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #2c7a5e;
+            font-weight: 500;
+        }
+
+        /* поиск */
+        .search-section {
+            background: white;
+            border-radius: 28px;
+            padding: 16px 24px;
+            margin-bottom: 36px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2edf2;
+        }
+        .search-box {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-box input {
+            flex: 2;
+            min-width: 200px;
+            padding: 14px 18px;
+            border-radius: 48px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: #fff;
+            transition: 0.2s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #2c7a5e;
+            box-shadow: 0 0 0 3px rgba(44,122,94,0.2);
+        }
+        .search-box button {
+            background: #2c5a4c;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 48px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-box button:hover {
+            background: #1e3f34;
+        }
+        .clear-search {
+            background: #eef2f6;
+            color: #1e2a3a;
+        }
+
+        /* расширенная таблица (детали) */
+        .details-section {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            border: 1px solid #e2edf2;
+            margin-top: 20px;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-left: 5px solid #2c7a5e;
+            padding-left: 16px;
+        }
+        .person-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .person-table th, .person-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px 12px;
+            vertical-align: top;
+            text-align: left;
+            background: white;
+        }
+        .person-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #0f3b2c;
+        }
+        .person-table tr:hover td {
+            background: #fefce8;
+        }
+        .back-nav {
+            display: inline-block;
+            margin-bottom: 20px;
+            background: #eef2f6;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            color: #1e2a3a;
+        }
+        footer {
+            margin-top: 48px;
+            text-align: center;
+            color: #5c6f87;
+            font-size: 0.75rem;
+            border-top: 1px solid #dce5ec;
+            padding-top: 24px;
+        }
+        @media (max-width: 680px) {
+            .person-table th, .person-table td {
+                padding: 8px;
+                font-size: 0.75rem;
+            }
+            .card-header {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📋 Зоны ответственности руководителей</h1>
+        <p>Быстрый навигатор по подразделениям: к кому и с каким вопросом обратиться</p>
+        <div class="badge-ver">Актуально: июнь 2026</div>
+    </div>
+
+    <!-- Поиск -->
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Найти сотрудника, роль или вопрос... (например: Битрикс, маржа, ущерб, CRM, доставка)">
+            <button id="searchBtn">Найти</button>
+            <button id="clearSearchBtn" class="clear-search">Сбросить</button>
+        </div>
+        <div id="searchResultInfo" style="margin-top: 12px; font-size: 0.8rem; color: #2c5a4c;"></div>
+    </div>
+
+    <!-- ГЛАВНАЯ СЕТКА КАРТОЧЕК (динамическая) -->
+    <div id="departmentsGrid" class="dept-grid"></div>
+
+    <!-- БЛОК ДЕТАЛЬНОЙ ИНФОРМАЦИИ (откроется при клике) -->
+    <div id="detailView" class="details-section" style="display: none;">
+        <a href="#" id="backToGridLink" class="back-nav">← Вернуться ко всем отделам</a>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // ДАННЫЕ, извлеченные из вашего Excel-файла
+    // ------------------------------------------------------------------
+    const departmentsData = [
+        { name: "Операционный менеджер", sheet: "Операционный менеджер", persons: [
+            { name: "Мытыцина Ксения", role: "Операционный менеджер", duties: "1. Проводит интервью с участниками процессов…\n2. Выявляет точки оптимизации…\n3. Настраивает Битрикс24…\n4. Реализует проекты: тарифы доставки, БУ-мебель…\n5. Контролирует офис-менеджера", questions: "Описание, настройка и сбои в процессах. Битрикс24: права, автоматизация, поддержка. Проекты по оптимизации." }
+        ] },
+        { name: "Бухгалтерия", sheet: "Бухгалтерия", persons: [
+            { name: "Воробьева Елена", role: "Главный Бухгалтер", duties: "", questions: "Бухгалтерский учет, налоги, отчетность" },
+            { name: "Иванова Наталья", role: "Зам главного бухгалтера", duties: "", questions: "Первичная документация, банк, сверки" }
+        ] },
+        { name: "ИТ (KengoIS / 1С / Облако)", sheet: "ИТ", persons: [
+            { name: "Глазков Павел", role: "ИТ Подрядчик", duties: "Разработка KengoIS, поддержка KengoIS, координация облака Яндекс, оплата услуг Работкина, внесение расходов в 1С", questions: "Задачи по разработке и поддержке KengoIS" },
+            { name: "Маслов Олег", role: "Администратор облака Яндекс", duties: "Мониторинг, обслуживание, развертывание сервисов", questions: "Добавить нового пользователя в системы" },
+            { name: "Работкин Алексей", role: "Программист 1С", duties: "Разработка баз 1С (Казначейство, УПП)", questions: "Доработки 1С, отчеты, обмены" }
+        ] },
+        { name: "Склад и доставка", sheet: "Склад и доставка", persons: [
+            { name: "Канищев Виталий", role: "Начальник склада", duties: "Весь цикл ТМЦ, организация работы склада, управление персоналом, инвентаризации, порядок, документооборот", questions: "Поиск товара (нет в системе), срочная отгрузка, несоответствие остатков, пересортица, пропуск на склад, списание товара" },
+            { name: "Бодилэ Михаил", role: "Руководитель сервисной службы", duties: "Обработка ущербов, распределение ремонтной мебели, вывод из ремонта", questions: "Ущербы, ремонт, срочный вывод мебели под заказы" },
+            { name: "Якубец Александр", role: "Старший логист", duties: "Логистика, работа с перевозчиками, закупки-самовывоз, контроль ТМЦ, пропуска", questions: "Спорные вопросы по доставке, довозы, рентабельность доставок, вывоз товаров, отчёты по ТМЦ" }
+        ] },
+        { name: "Финансовый директор", sheet: "Финансовый директор", persons: [
+            { name: "Козырева Елена", role: "Финансовый директор", duties: "Бюджетирование, казначейство, отчетность, автоматизация 1С, хозяин базы 1С УТ", questions: "Бюджеты, заявки на платежи, итоги отчетных периодов, проекты по 1С, права в 1С УТ" }
+        ] },
+        { name: "Руководитель закупок", sheet: "Рук закупки", persons: [
+            { name: "Неборак Ирина", role: "Руководитель закупок", duties: "Поиск поставщиков, оформление заказов, контроль остатков, дозакупка, обновление статусов, уведомление заказчиков", questions: "Статусы поставщиков, дозакупка (авто/сверх нормы), любые закупки для компании" }
+        ] },
+        { name: "Управление ассортиментом", sheet: "Управление ассортиментом", persons: [
+            { name: "Кашицина Мария", role: "Руководитель ассортимента", duties: "Ввод/вывод товара, утверждение цены аренды, ТЗ на поиск, экономика, остатки, план восполнения, аналитика", questions: "Ввод/вывод товара, маржинальность, ROI, нормативы остатков, ABC-анализ" },
+            { name: "Плотникова Ирина", role: "Дизайнер-декоратор", duties: "Продуктовые решения для мероприятий, визуальные концепции, связки товаров, визуальный контент", questions: "Оформление мероприятий, комплекты мебели и декора, связки для повышения чека" }
+        ] },
+        { name: "Маркетинг", sheet: "Маркетинг", persons: [
+            { name: "Чиркова Ольга", role: "Интернет-маркетолог", duties: "Рекламный бюджет, настройка РК, SEO, сплит-тесты, отчеты, поддержка сайта", questions: "Бюджет рекламы, настройка кампаний, продвижение сайта, гипотезы, доработки сайта" },
+            { name: "Чёрная Юлия", role: "Контент-маркетолог", duties: "Структура сайта, тематические подборки, съёмки, промо-активности, тренды, визуальный стиль", questions: "Фото/видеосъёмки, визуальная стратегия, рассылки, работа с подрядчиками, HR-бренд контент" }
+        ] },
+        { name: "HR бизнес-партнер", sheet: "HR бизнес-партнер", persons: [
+            { name: "Валентина Рубинова", role: "HR Бизнес-партнер", duties: "Полный цикл подбора, оценка вовлеченности, адаптация, внутренние коммуникации, обратная связь, HR-проекты", questions: "Поиск сотрудников, лояльность, текучесть, адаптация новичков, корпоративные события, климат в команде" }
+        ] }
+    ];
+
+    // Рендер карточек (сетка) по данным (или с фильтрацией)
+    function renderGrid(filterText = "") {
+        const gridContainer = document.getElementById("departmentsGrid");
+        const detailViewDiv = document.getElementById("detailView");
+        detailViewDiv.style.display = "none";
+        gridContainer.style.display = "grid";
+
+        let filteredDepts = departmentsData;
+        let matchCount = 0;
+
+        if (filterText.trim() !== "") {
+            const lowerFilter = filterText.toLowerCase();
+            filteredDepts = departmentsData.map(dept => {
+                const matchedPersons = dept.persons.filter(p =>
+                    p.name.toLowerCase().includes(lowerFilter) ||
+                    p.role.toLowerCase().includes(lowerFilter) ||
+                    p.duties.toLowerCase().includes(lowerFilter) ||
+                    p.questions.toLowerCase().includes(lowerFilter) ||
+                    dept.name.toLowerCase().includes(lowerFilter)
+                );
+                if (matchedPersons.length) matchCount += matchedPersons.length;
+                return { ...dept, persons: matchedPersons };
+            }).filter(dept => dept.persons.length > 0);
+        } else {
+            matchCount = departmentsData.reduce((acc, d) => acc + d.persons.length, 0);
+        }
+
+        const infoDiv = document.getElementById("searchResultInfo");
+        if (filterText.trim() !== "") {
+            infoDiv.innerHTML = `🔎 Найдено ${matchCount} позиций по запросу «${filterText}». Нажмите на карточку для деталей.`;
+        } else {
+            infoDiv.innerHTML = `📌 Всего сотрудников/ролей: ${matchCount}. Кликните по отделу, чтобы увидеть полные обязанности.`;
+        }
+
+        if (filteredDepts.length === 0) {
+            gridContainer.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px;">❌ Ничего не найдено. Попробуйте другой запрос.</div>`;
+            return;
+        }
+
+        gridContainer.innerHTML = filteredDepts.map(dept => `
+            <div class="dept-card" data-deptname="${dept.name}" data-sheet="${dept.sheet}">
+                <div class="card-header">🏢 ${dept.name}</div>
+                <div class="card-body">
+                    ${dept.persons.slice(0, 3).map(p => `
+                        <div class="role-item">
+                            <span class="role-name">${p.role}</span>
+                            <span class="role-question">📌 ${p.name}</span>
+                        </div>
+                    `).join('')}
+                    ${dept.persons.length > 3 ? `<div style="font-size:0.75rem; margin-top:8px;">+ ещё ${dept.persons.length-3} сотрудник(а)</div>` : ''}
+                    <div class="more-link">➡️ Подробнее о подразделении</div>
+                </div>
+            </div>
+        `).join('');
+
+        // Добавить слушатели для перехода в детальный режим
+        document.querySelectorAll('.dept-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const sheetName = card.getAttribute('data-sheet');
+                const deptName = card.getAttribute('data-deptname');
+                const fullDept = departmentsData.find(d => d.name === deptName);
+                if (fullDept) showDetailDepartment(fullDept);
+            });
+        });
+    }
+
+    // Детальный вид: все обязанности и вопросы
+    function showDetailDepartment(dept) {
+        const grid = document.getElementById("departmentsGrid");
+        const detailDiv = document.getElementById("detailView");
+        grid.style.display = "none";
+        detailDiv.style.display = "block";
+
+        const detailContent = document.getElementById("detailContent");
+        let html = `<div style="margin-bottom: 1rem;"><h2>${dept.name}</h2><p style="color:#2c5a4c;">Лист: ${dept.sheet}</p></div>`;
+        html += `<table class="person-table">
+                    <thead>
+                        <tr><th>Сотрудник</th><th>Роль</th><th>Что делает (обязанности)</th><th>По какому вопросу обращаться</th></tr>
+                    </thead>
+                    <tbody>`;
+        dept.persons.forEach(p => {
+            html += `<tr>
+                        <td>${p.name}</td>
+                        <td>${p.role}</td>
+                        <td style="white-space: pre-wrap;">${p.duties || "—"}</td>
+                        <td style="white-space: pre-wrap;">${p.questions || "—"}</td>
+                     </tr>`;
+        });
+        html += `</tbody></table>`;
+        detailContent.innerHTML = html;
+    }
+
+    // поиск + обработка
+    document.getElementById("searchBtn").addEventListener("click", () => {
+        const query = document.getElementById("searchInput").value;
+        renderGrid(query);
+    });
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        renderGrid("");
+    });
+    document.getElementById("searchInput").addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+            renderGrid(e.target.value);
+        }
+    });
+    document.getElementById("backToGridLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        renderGrid(document.getElementById("searchInput").value);
+    });
+
+    // начальная загрузка
+    renderGrid("");
+</script>
+<footer>
+    Навигатор по зонам ответственности на основе файла «Зоны ответственности руководителей.xlsx»<br>
+    Для уточнений — обращайтесь к HR бизнес-партнеру или своему руководителю.
+</footer>
+</body>
+</html>\
